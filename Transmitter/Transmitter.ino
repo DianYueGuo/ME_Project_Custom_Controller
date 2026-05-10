@@ -50,6 +50,7 @@ void loop() {
     ControlPacket packet = { control_byte, pitch_angle, picker_angle, stickX, stickY, 0x00 };
     updateControlPacketChecksum(packet);
 
+    Serial.write(CONTROL_MSG_START_BYTE);
     Serial.write((byte*)&packet, sizeof(ControlPacket));
 
     delay(100);

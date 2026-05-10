@@ -146,20 +146,33 @@ void setup() {
 void loop() {
     static ControlPacket packet = { 0x00 };
     static byte packet_index = 0;
+    static bool receiving_packet = false;
     byte* packet_bytes = (byte*)&packet;
 
     if (Serial.available() > 0) {
-        packet_bytes[packet_index] = (byte)Serial.read();
+        byte incoming_byte = (byte)Serial.read();
+
+        if (!receiving_packet) {
+            if (incoming_byte == CONTROL_MSG_START_BYTE) {
+                receiving_packet = true;
+                packet_index = 0;
+            }
+
+            return;
+        }
+
+        packet_bytes[packet_index] = incoming_byte;
         packet_index++;
 
         if (packet_index >= sizeof(ControlPacket)) {
+            receiving_packet = false;
+            packet_index = 0;
+
             if (!isControlPacketChecksumValid(packet)) {
-                packet_index = 0;
                 return;
             }
 
             applyControlPacket(packet);
-            packet_index = 0;
         }
     }
 }

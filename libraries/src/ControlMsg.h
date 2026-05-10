@@ -5,6 +5,7 @@
 
 #define CONTROL_MSG_GATE_TOGGLE 0x01
 #define CONTROL_MSG_GATE_STRICKER 0x02
+#define CONTROL_MSG_START_BYTE 0xA5
 
 struct __attribute__((packed)) ControlPacket {
     uint8_t binary_states;
