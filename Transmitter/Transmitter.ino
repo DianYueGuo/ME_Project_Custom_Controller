@@ -47,7 +47,8 @@ void loop() {
     uint16_t stickX = analogRead(stick_x_pin);
     uint16_t stickY = analogRead(stick_y_pin);
 
-    ControlPacket packet = { control_byte, pitch_angle, picker_angle, stickX, stickY };
+    ControlPacket packet = { control_byte, pitch_angle, picker_angle, stickX, stickY, 0x00 };
+    updateControlPacketChecksum(packet);
 
     Serial.write((byte*)&packet, sizeof(ControlPacket));
 

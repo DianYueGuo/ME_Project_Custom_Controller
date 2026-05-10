@@ -153,6 +153,11 @@ void loop() {
         packet_index++;
 
         if (packet_index >= sizeof(ControlPacket)) {
+            if (!isControlPacketChecksumValid(packet)) {
+                packet_index = 0;
+                return;
+            }
+
             applyControlPacket(packet);
             packet_index = 0;
         }
