@@ -20,6 +20,44 @@ const int stricker_servo_strike_angle = 0;
 Servo pitchServo;
 Servo pickerServo;
 
+const int STICK_CENTER_VALUE = 512;
+const int MOTOR_COMMAND_MAX = 255;
+
+const byte MOTOR_LEFT_PWM_PIN = 5;
+const byte MOTOR_LEFT_IN2_PIN = 6;
+const byte MOTOR_LEFT_IN1_PIN = 7;
+const byte MOTOR_STBY_PIN = 8;
+const byte MOTOR_RIGHT_IN1_PIN = 9;
+const byte MOTOR_RIGHT_IN2_PIN = 10;
+const byte MOTOR_RIGHT_PWM_PIN = 11;
+
+void driveMotor(byte pwmPin, byte in1Pin, byte in2Pin, int command) {
+    const int speed = constrain(abs(command), 0, MOTOR_COMMAND_MAX);
+
+    if (command > 0) {
+    digitalWrite(in1Pin, HIGH);
+    digitalWrite(in2Pin, LOW);
+    } else if (command < 0) {
+    digitalWrite(in1Pin, LOW);
+    digitalWrite(in2Pin, HIGH);
+    } else {
+    digitalWrite(in1Pin, LOW);
+    digitalWrite(in2Pin, LOW);
+    }
+
+    analogWrite(pwmPin, speed);
+}
+
+void applyMotorControl(uint16_t stickX, uint16_t stickY) {
+    const int turn = stickX - STICK_CENTER_VALUE;
+    const int throttle = stickY - STICK_CENTER_VALUE;
+    const int leftCommand = throttle + turn;
+    const int rightCommand = throttle - turn;
+
+    driveMotor(MOTOR_LEFT_PWM_PIN, MOTOR_LEFT_IN1_PIN, MOTOR_LEFT_IN2_PIN, leftCommand);
+    driveMotor(MOTOR_RIGHT_PWM_PIN, MOTOR_RIGHT_IN1_PIN, MOTOR_RIGHT_IN2_PIN, rightCommand);
+}
+
 void applyControlPacket(const ControlPacket& packet) {
     byte control_byte = packet.binary_states;
 
@@ -40,6 +78,28 @@ void applyControlPacket(const ControlPacket& packet) {
 
     byte picker_angle = packet.picker_angle;
     pickerServo.write(picker_angle);
+
+    uint16_t stickX = packet.stickX;
+    uint16_t stickY = packet.stickY;
+    applyMotorControl(stickX, stickY);
+}
+
+void stopMotors() {
+    driveMotor(MOTOR_LEFT_PWM_PIN, MOTOR_LEFT_IN1_PIN, MOTOR_LEFT_IN2_PIN, 0);
+    driveMotor(MOTOR_RIGHT_PWM_PIN, MOTOR_RIGHT_IN1_PIN, MOTOR_RIGHT_IN2_PIN, 0);
+}
+
+void setupMotorDriver() {
+    pinMode(MOTOR_LEFT_PWM_PIN, OUTPUT);
+    pinMode(MOTOR_LEFT_IN2_PIN, OUTPUT);
+    pinMode(MOTOR_LEFT_IN1_PIN, OUTPUT);
+    pinMode(MOTOR_STBY_PIN, OUTPUT);
+    pinMode(MOTOR_RIGHT_IN1_PIN, OUTPUT);
+    pinMode(MOTOR_RIGHT_IN2_PIN, OUTPUT);
+    pinMode(MOTOR_RIGHT_PWM_PIN, OUTPUT);
+
+    digitalWrite(MOTOR_STBY_PIN, HIGH);
+    stopMotors();
 }
 
 void setup() {
@@ -52,6 +112,8 @@ void setup() {
     strickerServo.attach(stricker_servo_pin);
     pitchServo.attach(pitch_servo_pin);
     pickerServo.attach(picker_servo_pin);
+
+    setupMotorDriver();
 }
 
 void loop() {
