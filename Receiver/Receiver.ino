@@ -22,7 +22,7 @@ Servo pickerServo;
 
 const int STICK_CENTER_VALUE = 512;
 const int STICK_DEADBAND = 20;
-const int MOTOR_COMMAND_MAX = 255;
+const int MOTOR_COMMAND_MAX = 130;
 
 const byte MOTOR_LEFT_PWM_PIN = 5;
 const byte MOTOR_LEFT_IN2_PIN = 6;
