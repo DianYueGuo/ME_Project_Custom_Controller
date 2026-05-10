@@ -3,6 +3,7 @@
 
 const int gate_servo_pin = 12;
 const int stricker_servo_pin = 3;
+const int pitch_servo_pin = 4;
 const int hc05_enable_pin = A0;
 
 Servo gateServo;
@@ -14,6 +15,8 @@ Servo strickerServo;
 
 const int stricker_servo_neutral_angle = 90;
 const int stricker_servo_strike_angle = 0;
+
+Servo pitchServo;
 
 void applyControlPacket(const ControlPacket& packet) {
     byte control_byte = packet.binary_states;
@@ -29,6 +32,9 @@ void applyControlPacket(const ControlPacket& packet) {
     } else {
         strickerServo.write(stricker_servo_neutral_angle);
     }
+
+    byte pitch_angle = packet.pitch_angle;
+    pitchServo.write(pitch_angle);
 }
 
 void setup() {
@@ -39,6 +45,7 @@ void setup() {
 
     gateServo.attach(gate_servo_pin);
     strickerServo.attach(stricker_servo_pin);
+    pitchServo.attach(pitch_servo_pin);
 }
 
 void loop() {

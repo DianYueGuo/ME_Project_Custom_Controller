@@ -2,11 +2,14 @@
 
 const int gate_toggle_pin = 3;
 const int stricker_button_pin = 4;
+const int pitch_angle_pin = A3;
 const int hc05_enable_pin = 2;
 
 void setup() {
     pinMode(gate_toggle_pin, INPUT);
     pinMode(stricker_button_pin, INPUT);
+    pinMode(pitch_angle_pin, INPUT);
+
     pinMode(hc05_enable_pin, OUTPUT);
 
     digitalWrite(hc05_enable_pin, LOW);
@@ -25,7 +28,9 @@ void loop() {
         control_byte |= CONTROL_MSG_GATE_STRICKER;
     }
 
-    ControlPacket packet = { control_byte };
+    byte pitch_angle = (long)analogRead(pitch_angle_pin) * 180 / 1023;
+
+    ControlPacket packet = { control_byte, pitch_angle };
 
     Serial.write((byte*)&packet, sizeof(ControlPacket));
 
