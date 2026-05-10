@@ -26,6 +26,7 @@ const int STICK_DEADBAND = 20;
 const int STICK_AXIS_MAX = 511;
 const int MOTOR_COMMAND_MAX = 110;
 const float MOTOR_PROFILE_EXPONENT = 1.5f;
+const unsigned long CONTROL_PACKET_TIMEOUT_MS = 300;
 
 const byte MOTOR_LEFT_PWM_PIN = 5;
 const byte MOTOR_LEFT_IN2_PIN = 6;
@@ -147,7 +148,14 @@ void loop() {
     static ControlPacket packet = { 0x00 };
     static byte packet_index = 0;
     static bool receiving_packet = false;
+    static unsigned long last_valid_packet_millis = 0;
+    static bool motors_failsafe_stopped = true;
     byte* packet_bytes = (byte*)&packet;
+
+    if (!motors_failsafe_stopped && millis() - last_valid_packet_millis > CONTROL_PACKET_TIMEOUT_MS) {
+        stopMotors();
+        motors_failsafe_stopped = true;
+    }
 
     if (Serial.available() > 0) {
         byte incoming_byte = (byte)Serial.read();
@@ -173,6 +181,8 @@ void loop() {
             }
 
             applyControlPacket(packet);
+            last_valid_packet_millis = millis();
+            motors_failsafe_stopped = false;
         }
     }
 }
