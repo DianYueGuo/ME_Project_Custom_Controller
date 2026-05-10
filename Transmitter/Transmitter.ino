@@ -1,18 +1,21 @@
-void setup() {
-    pinMode(3, INPUT);
-    pinMode(2, OUTPUT);
+const int gate_toggle_pin = 3;
+const int hc05_enable_pin = 2;
 
-    digitalWrite(2, LOW);
+void setup() {
+    pinMode(gate_toggle_pin, INPUT);
+    pinMode(hc05_enable_pin, OUTPUT);
+
+    digitalWrite(hc05_enable_pin, LOW);
 
     Serial.begin(9600);
 }
 
 void loop() {
-    if(digitalRead(3) == HIGH) {
+    if(digitalRead(gate_toggle_pin) == HIGH) {
         Serial.write(1);
     }
 
-    if(digitalRead(3) == LOW) {
+    if(digitalRead(gate_toggle_pin) == LOW) {
         Serial.write(0);
     }
 

@@ -1,14 +1,17 @@
 #include <Servo.h>
 
+const int gate_servo_pin = 12;
+const int hc05_enable_pin = A0;
+
 Servo gateServo;
 
 void setup() {
     Serial.begin(9600);
 
-    pinMode(A0, OUTPUT);
-    digitalWrite(A0, LOW);
+    pinMode(hc05_enable_pin, OUTPUT);
+    digitalWrite(hc05_enable_pin, LOW);
 
-    gateServo.attach(12);
+    gateServo.attach(gate_servo_pin);
 }
 
 void loop() {
