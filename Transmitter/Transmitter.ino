@@ -6,9 +6,9 @@ const int pitch_angle_pin = A3;
 const int picker_angle_pin = A2;
 const int hc05_enable_pin = 2;
 
-const byte pitch_angle_min = 0;
+const byte pitch_angle_min = 8;
 const byte pitch_angle_max = 180;
-const byte picker_angle_min = 0;
+const byte picker_angle_min = 8;
 const byte picker_angle_max = 180;
 
 void setup() {
