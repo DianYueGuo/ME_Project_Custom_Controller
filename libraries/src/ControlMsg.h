@@ -7,6 +7,7 @@
 struct ControlPacket {
     uint8_t binary_states;
     uint8_t pitch_angle;
+    uint8_t picker_angle;
 };
 
 #endif // CONTROL_MSG_H
