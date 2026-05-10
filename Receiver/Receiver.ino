@@ -19,7 +19,7 @@ void loop() {
         int read = Serial.read();
 
         if (read == 1) {
-            gateServo.write(45);
+            gateServo.write(40);
         }
 
         if (read == 0) {
