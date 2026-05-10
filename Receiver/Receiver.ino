@@ -21,6 +21,7 @@ Servo pitchServo;
 Servo pickerServo;
 
 const int STICK_CENTER_VALUE = 512;
+const int STICK_DEADBAND = 20;
 const int MOTOR_COMMAND_MAX = 255;
 
 const byte MOTOR_LEFT_PWM_PIN = 5;
@@ -48,9 +49,17 @@ void driveMotor(byte pwmPin, byte in1Pin, byte in2Pin, int command) {
     analogWrite(pwmPin, speed);
 }
 
+int applyStickDeadband(int value) {
+    if (abs(value) <= STICK_DEADBAND) {
+        return 0;
+    }
+
+    return value;
+}
+
 void applyMotorControl(uint16_t stickX, uint16_t stickY) {
-    const int turn = stickX - STICK_CENTER_VALUE;
-    const int throttle = stickY - STICK_CENTER_VALUE;
+    const int turn = applyStickDeadband(stickX - STICK_CENTER_VALUE);
+    const int throttle = applyStickDeadband(stickY - STICK_CENTER_VALUE);
     const int leftCommand = throttle + turn;
     const int rightCommand = throttle - turn;
 
