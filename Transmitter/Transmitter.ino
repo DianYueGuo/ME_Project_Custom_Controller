@@ -6,6 +6,7 @@ const int hc05_enable_pin = 2;
 
 void setup() {
     pinMode(gate_toggle_pin, INPUT);
+    pinMode(stricker_button_pin, INPUT);
     pinMode(hc05_enable_pin, OUTPUT);
 
     digitalWrite(hc05_enable_pin, LOW);
