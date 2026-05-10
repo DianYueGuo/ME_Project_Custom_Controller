@@ -1,4 +1,7 @@
+#include <ControlMsg.h>
+
 const int gate_toggle_pin = 3;
+const int stricker_button_pin = 4;
 const int hc05_enable_pin = 2;
 
 void setup() {
@@ -11,13 +14,17 @@ void setup() {
 }
 
 void loop() {
+    byte control_byte = 0x00;
+
     if(digitalRead(gate_toggle_pin) == HIGH) {
-        Serial.write(1);
+        control_byte |= CONTROL_MSG_GATE_TOGGLE;
     }
 
-    if(digitalRead(gate_toggle_pin) == LOW) {
-        Serial.write(0);
+    if(digitalRead(stricker_button_pin) == HIGH) {
+        control_byte |= CONTROL_MSG_GATE_STRICKER;
     }
+
+    Serial.write(control_byte);
 
     delay(100);
 }
