@@ -15,6 +15,22 @@ Servo strickerServo;
 const int stricker_servo_neutral_angle = 90;
 const int stricker_servo_strike_angle = 0;
 
+void applyControlPacket(const ControlPacket& packet) {
+    byte control_byte = packet.binary_states;
+
+    if (control_byte & CONTROL_MSG_GATE_TOGGLE) {
+        gateServo.write(gate_servo_down_angle);
+    } else {
+        gateServo.write(gate_servo_back_angle);
+    }
+
+    if (control_byte & CONTROL_MSG_GATE_STRICKER) {
+        strickerServo.write(stricker_servo_strike_angle);
+    } else {
+        strickerServo.write(stricker_servo_neutral_angle);
+    }
+}
+
 void setup() {
     Serial.begin(9600);
 
@@ -26,20 +42,17 @@ void setup() {
 }
 
 void loop() {
+    static ControlPacket packet = { 0x00 };
+    static byte packet_index = 0;
+    byte* packet_bytes = (byte*)&packet;
+
     if (Serial.available() > 0) {
-        int read = Serial.read();
-        byte read_byte = (byte)read;
+        packet_bytes[packet_index] = (byte)Serial.read();
+        packet_index++;
 
-        if (read_byte & CONTROL_MSG_GATE_TOGGLE) {
-            gateServo.write(gate_servo_down_angle);
-        } else {
-            gateServo.write(gate_servo_back_angle);
-        }
-
-        if (read_byte & CONTROL_MSG_GATE_STRICKER) {
-            strickerServo.write(stricker_servo_strike_angle);
-        } else {
-            strickerServo.write(stricker_servo_neutral_angle);
+        if (packet_index >= sizeof(ControlPacket)) {
+            applyControlPacket(packet);
+            packet_index = 0;
         }
     }
 }

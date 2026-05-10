@@ -4,4 +4,8 @@
 #define CONTROL_MSG_GATE_TOGGLE 0x01
 #define CONTROL_MSG_GATE_STRICKER 0x02
 
+struct ControlPacket {
+    uint8_t binary_states;
+};
+
 #endif // CONTROL_MSG_H

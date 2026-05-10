@@ -25,7 +25,9 @@ void loop() {
         control_byte |= CONTROL_MSG_GATE_STRICKER;
     }
 
-    Serial.write(control_byte);
+    ControlPacket packet = { control_byte };
+
+    Serial.write((byte*)&packet, sizeof(ControlPacket));
 
     delay(100);
 }
