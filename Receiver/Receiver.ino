@@ -1,5 +1,6 @@
 #include <Servo.h>
 #include <ControlMsg.h>
+#include <math.h>
 
 const int gate_servo_pin = 12;
 const int stricker_servo_pin = 3;
@@ -22,7 +23,9 @@ Servo pickerServo;
 
 const int STICK_CENTER_VALUE = 512;
 const int STICK_DEADBAND = 20;
+const int STICK_AXIS_MAX = 511;
 const int MOTOR_COMMAND_MAX = 130;
+const float MOTOR_PROFILE_EXPONENT = 1.5f;
 
 const byte MOTOR_LEFT_PWM_PIN = 5;
 const byte MOTOR_LEFT_IN2_PIN = 6;
@@ -57,9 +60,24 @@ int applyStickDeadband(int value) {
     return value;
 }
 
+int applyMotorProfile(int value) {
+    const int centeredValue = applyStickDeadband(value);
+
+    if (centeredValue == 0) {
+        return 0;
+    }
+
+    const int direction = centeredValue > 0 ? 1 : -1;
+    const float normalized = constrain(abs(centeredValue) / (float)STICK_AXIS_MAX, 0.0f, 1.0f);
+    const float exponent = MOTOR_PROFILE_EXPONENT > 0.0f ? MOTOR_PROFILE_EXPONENT : 1.0f;
+    const int profiledSpeed = (int)(pow(normalized, exponent) * MOTOR_COMMAND_MAX + 0.5f);
+
+    return direction * profiledSpeed;
+}
+
 void applyMotorControl(uint16_t stickX, uint16_t stickY) {
-    const int turn = applyStickDeadband(stickX - STICK_CENTER_VALUE);
-    const int throttle = applyStickDeadband(stickY - STICK_CENTER_VALUE);
+    const int turn = applyMotorProfile(stickX - STICK_CENTER_VALUE);
+    const int throttle = applyMotorProfile(stickY - STICK_CENTER_VALUE);
     const int leftCommand = throttle + turn;
     const int rightCommand = throttle - turn;
 
