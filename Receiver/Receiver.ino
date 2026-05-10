@@ -176,7 +176,7 @@ void loop() {
             receiving_packet = false;
             packet_index = 0;
 
-            if (!isControlPacketChecksumValid(packet)) {
+            if (!isControlPacketValid(packet)) {
                 return;
             }
 
