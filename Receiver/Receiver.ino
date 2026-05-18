@@ -1,6 +1,5 @@
 #include <Servo.h>
 #include <ControlMsg.h>
-#include <math.h>
 
 const int gate_servo_pin = 12;
 const int stricker_servo_pin = 3;
@@ -25,7 +24,8 @@ const int STICK_CENTER_VALUE = 512;
 const int STICK_DEADBAND = 20;
 const int STICK_AXIS_MAX = 511;
 const int MOTOR_COMMAND_MAX = 255;
-const float MOTOR_PROFILE_EXPONENT = 1.5f;
+const float MOTOR_PROFILE_CORNER_INPUT_RATIO = 0.99f;
+const float MOTOR_PROFILE_CORNER_OUTPUT_RATIO = 0.4f;
 const unsigned long CONTROL_PACKET_TIMEOUT_MS = 300;
 
 const byte MOTOR_LEFT_PWM_PIN = 5;
@@ -69,9 +69,26 @@ int applyMotorProfile(int value) {
     }
 
     const int direction = centeredValue > 0 ? 1 : -1;
-    const float normalized = constrain(abs(centeredValue) / (float)STICK_AXIS_MAX, 0.0f, 1.0f);
-    const float exponent = MOTOR_PROFILE_EXPONENT > 0.0f ? MOTOR_PROFILE_EXPONENT : 1.0f;
-    const int profiledSpeed = (int)(pow(normalized, exponent) * MOTOR_COMMAND_MAX + 0.5f);
+    const int inputMagnitude = constrain(abs(centeredValue), 0, STICK_AXIS_MAX);
+    const int cornerInput = constrain(
+        (int)(STICK_AXIS_MAX * MOTOR_PROFILE_CORNER_INPUT_RATIO + 0.5f),
+        1,
+        STICK_AXIS_MAX - 1
+    );
+    const int cornerOutput = constrain(
+        (int)(MOTOR_COMMAND_MAX * MOTOR_PROFILE_CORNER_OUTPUT_RATIO + 0.5f),
+        0,
+        MOTOR_COMMAND_MAX
+    );
+    int profiledSpeed;
+
+    if (inputMagnitude <= cornerInput) {
+        profiledSpeed = (long)inputMagnitude * cornerOutput / cornerInput;
+    } else {
+        profiledSpeed = cornerOutput +
+            (long)(inputMagnitude - cornerInput) * (MOTOR_COMMAND_MAX - cornerOutput) /
+            (STICK_AXIS_MAX - cornerInput);
+    }
 
     return direction * profiledSpeed;
 }
