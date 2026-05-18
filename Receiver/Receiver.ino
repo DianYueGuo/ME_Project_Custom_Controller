@@ -24,7 +24,7 @@ Servo pickerServo;
 const int STICK_CENTER_VALUE = 512;
 const int STICK_DEADBAND = 20;
 const int STICK_AXIS_MAX = 511;
-const int MOTOR_COMMAND_MAX = 110;
+const int MOTOR_COMMAND_MAX = 255;
 const float MOTOR_PROFILE_EXPONENT = 1.5f;
 const unsigned long CONTROL_PACKET_TIMEOUT_MS = 300;
 
