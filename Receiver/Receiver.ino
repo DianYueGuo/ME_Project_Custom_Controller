@@ -103,6 +103,24 @@ void applyMotorControl(uint16_t stickX, uint16_t stickY) {
     driveMotor(MOTOR_RIGHT_PWM_PIN, MOTOR_RIGHT_IN1_PIN, MOTOR_RIGHT_IN2_PIN, rightCommand);
 }
 
+void attachServos() {
+    if (!gateServo.attached()) {
+        gateServo.attach(gate_servo_pin);
+    }
+
+    if (!strickerServo.attached()) {
+        strickerServo.attach(stricker_servo_pin);
+    }
+
+    if (!pitchServo.attached()) {
+        pitchServo.attach(pitch_servo_pin);
+    }
+
+    if (!pickerServo.attached()) {
+        pickerServo.attach(picker_servo_pin);
+    }
+}
+
 void applyControlPacket(const ControlPacket& packet) {
     byte control_byte = packet.binary_states;
 
@@ -153,11 +171,6 @@ void setup() {
     pinMode(hc05_enable_pin, OUTPUT);
     digitalWrite(hc05_enable_pin, LOW);
 
-    gateServo.attach(gate_servo_pin);
-    strickerServo.attach(stricker_servo_pin);
-    pitchServo.attach(pitch_servo_pin);
-    pickerServo.attach(picker_servo_pin);
-
     setupMotorDriver();
 }
 
@@ -197,6 +210,7 @@ void loop() {
                 return;
             }
 
+            attachServos();
             applyControlPacket(packet);
             last_valid_packet_millis = millis();
             motors_failsafe_stopped = false;
