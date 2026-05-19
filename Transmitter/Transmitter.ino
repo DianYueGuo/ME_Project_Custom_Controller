@@ -9,6 +9,17 @@ const int hc05_enable_pin = 2;
 const int stick_x_pin = A1;
 const int stick_y_pin = A0;
 
+const byte pitch_angle_position_count = 16;
+
+byte readSubdividedPitchAngle() {
+    const int position_index = ((long)analogRead(pitch_angle_pin) * (pitch_angle_position_count - 1) + 511) / 1023;
+    const int pitch_angle = CONTROL_MSG_PITCH_ANGLE_MIN +
+        (long)position_index * (CONTROL_MSG_PITCH_ANGLE_MAX - CONTROL_MSG_PITCH_ANGLE_MIN) /
+        (pitch_angle_position_count - 1);
+
+    return (byte)constrain(pitch_angle, CONTROL_MSG_PITCH_ANGLE_MIN, CONTROL_MSG_PITCH_ANGLE_MAX);
+}
+
 void setup() {
     pinMode(gate_toggle_pin, INPUT);
     pinMode(stricker_button_pin, INPUT);
@@ -33,8 +44,7 @@ void loop() {
         control_byte |= CONTROL_MSG_GATE_STRICKER;
     }
 
-    byte pitch_angle = (long)analogRead(pitch_angle_pin) * 180 / 1023;
-    pitch_angle = constrain(pitch_angle, CONTROL_MSG_PITCH_ANGLE_MIN, CONTROL_MSG_PITCH_ANGLE_MAX);
+    byte pitch_angle = readSubdividedPitchAngle();
 
     byte picker_angle = (1023 - (long)analogRead(picker_angle_pin)) * 180 / 1023;
     picker_angle = constrain(picker_angle, CONTROL_MSG_PICKER_ANGLE_MIN, CONTROL_MSG_PICKER_ANGLE_MAX);
